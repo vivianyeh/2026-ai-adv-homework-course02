@@ -13,16 +13,22 @@ createApp({
     const paying = ref(false);
 
     const statusMap = {
-      pending: { label: '待付款', cls: 'bg-apricot/20 text-apricot' },
-      paid: { label: '已付款', cls: 'bg-sage/20 text-sage' },
-      failed: { label: '付款失敗', cls: 'bg-red-100 text-red-600' },
+      pending: { label: '待付款', bg: '#E39A2D' },
+      paid: { label: '已付款', bg: '#2E4A3A' },
+      failed: { label: '付款失敗', bg: '#B4452F' },
     };
 
     const paymentMessages = {
-      success: { text: '付款成功！感謝您的購買。', cls: 'bg-sage/10 text-sage border border-sage/20' },
-      failed: { text: '付款失敗，請重試。', cls: 'bg-red-50 text-red-600 border border-red-100' },
-      cancel: { text: '付款已取消。', cls: 'bg-apricot/10 text-apricot border border-apricot/20' },
-      pending: { text: '付款處理中，請點擊「查詢付款狀態」確認結果。', cls: 'bg-apricot/10 text-apricot border border-apricot/20' },
+      success: { text: '付款成功！感謝您的購買。', tone: 'success' },
+      failed: { text: '付款失敗，請重試。', tone: 'error' },
+      cancel: { text: '付款已取消。', tone: 'warn' },
+      pending: { text: '付款處理中，請點擊「查詢付款狀態」確認結果。', tone: 'warn' },
+    };
+
+    const toneStyles = {
+      success: 'background:#E8EDE4;color:#2E4A3A;',
+      error: 'background:#F6E4E0;color:#B4452F;',
+      warn: 'background:#FBF1DE;color:#8A5A12;'
     };
 
     async function checkPayment() {
@@ -60,6 +66,6 @@ createApp({
       }
     });
 
-    return { order, loading, paying, paymentResult, statusMap, paymentMessages, checkPayment };
+    return { order, loading, paying, paymentResult, statusMap, paymentMessages, toneStyles, checkPayment };
   }
 }).mount('#app');

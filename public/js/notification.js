@@ -6,16 +6,15 @@ const Notification = {
     if (!el) return;
 
     const colors = {
-      success: 'bg-sage text-white',
-      error: 'bg-red-500 text-white',
-      warning: 'bg-apricot text-white',
-      info: 'bg-gray-700 text-white'
+      success: 'background:#2E4A3A;color:#fff;',
+      error: 'background:#B4452F;color:#fff;',
+      warning: 'background:#E39A2D;color:#1F2A22;',
+      info: 'background:#1F2A22;color:#fff;'
     };
 
-    el.className = 'fixed top-20 right-4 z-[100] px-5 py-3 rounded-xl shadow-lg text-sm transition-all duration-300 ' + (colors[type] || colors.info);
+    el.className = 'toast';
+    el.style.cssText = (colors[type] || colors.info) + 'display:block;opacity:1;';
     el.textContent = message;
-    el.style.display = 'block';
-    el.style.opacity = '1';
 
     if (this._timeout) clearTimeout(this._timeout);
     this._timeout = setTimeout(() => {

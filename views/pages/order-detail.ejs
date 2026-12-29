@@ -1,90 +1,107 @@
 <div id="app" data-order-id="<%= orderId %>" data-payment-result="<%= paymentResult %>">
-  <h1 class="text-2xl font-bold text-text-primary mb-6" style="font-family: 'Noto Serif TC', serif;">訂單詳情</h1>
+  <div class="container-main py-8 md:py-12">
+    <h1 class="font-display text-3xl font-bold text-ink mb-8">訂單詳情</h1>
 
-  <div v-if="loading" class="flex justify-center py-12">
-    <div class="w-8 h-8 border-4 border-rose-primary border-t-transparent rounded-full animate-spin"></div>
-  </div>
-
-  <template v-else-if="order">
-    <!-- Payment Result Alert -->
-    <div
-      v-if="paymentResult && paymentMessages[paymentResult]"
-      class="rounded-xl p-4 mb-6 text-sm"
-      :class="paymentMessages[paymentResult].cls"
-    >
-      {{ paymentMessages[paymentResult].text }}
+    <div v-if="loading" class="flex justify-center py-16">
+      <div class="spinner"></div>
     </div>
 
-    <!-- Order Info -->
-    <div class="bg-white rounded-2xl shadow-sm p-6 mb-6">
-      <div class="flex items-start justify-between">
-        <div>
-          <p class="text-sm text-text-secondary">訂單編號：{{ order.order_no }}</p>
-          <p class="text-xs text-text-muted mt-1">建立日期：{{ new Date(order.created_at).toLocaleDateString('zh-TW') }}</p>
+    <template v-else-if="order">
+      <!-- Payment Result Alert -->
+      <div
+        v-if="paymentResult && paymentMessages[paymentResult]"
+        class="rounded-[2px] px-5 py-4 mb-6 text-[14px] flex items-center gap-3"
+        :style="toneStyles[paymentMessages[paymentResult].tone]"
+      >
+        <span v-if="paymentResult === 'success'" class="text-lg">&#10003;</span>
+        <span v-else class="text-lg">&#9432;</span>
+        {{ paymentMessages[paymentResult].text }}
+      </div>
+
+      <!-- 付款成功 — 突出狀態 -->
+      <div v-if="paymentResult === 'success'" class="bg-stem text-white rounded-[2px] p-8 md:p-10 mb-6 text-center">
+        <div class="w-14 h-14 mx-auto mb-4 rounded-full flex items-center justify-center" style="background:rgba(255,255,255,0.15);">
+          <span class="text-2xl">&#10003;</span>
         </div>
-        <span
-          class="text-xs px-3 py-1 rounded-full font-medium"
-          :class="statusMap[order.status]?.cls || 'bg-gray-100 text-gray-600'"
+        <h2 class="font-display text-2xl font-bold mb-2">付款成功</h2>
+        <p class="text-[14px]" style="color:#A8BFA8;">感謝您的購買，花束將盡快為您安排配送。</p>
+      </div>
+
+      <!-- Order Info -->
+      <div class="card p-6 mb-5">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p class="text-[14px] text-text-secondary">訂單編號：<span class="text-ink font-medium">{{ order.order_no }}</span></p>
+            <p class="text-xs text-text-muted mt-1.5">建立日期：{{ new Date(order.created_at).toLocaleDateString('zh-TW') }}</p>
+          </div>
+          <span class="status-badge" :style="{ background: statusMap[order.status]?.bg || '#9AA39A' }">
+            <span class="dot"></span>
+            {{ statusMap[order.status]?.label || order.status }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Recipient Info -->
+      <div class="card p-6 mb-5">
+        <h2 class="font-display text-[15px] font-bold text-ink mb-4">收件資訊</h2>
+        <div class="text-[14px] space-y-2.5 text-text-secondary">
+          <p>收件人：<span class="text-ink">{{ order.recipient_name }}</span></p>
+          <p>Email：<span class="text-ink">{{ order.recipient_email }}</span></p>
+          <p>地址：<span class="text-ink">{{ order.recipient_address }}</span></p>
+        </div>
+      </div>
+
+      <!-- Order Items -->
+      <div class="card overflow-hidden mb-6">
+        <div class="px-6 pt-6">
+          <h2 class="font-display text-[15px] font-bold text-ink mb-4">商品明細</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-[14px]">
+            <thead>
+              <tr class="border-b border-line text-text-muted bg-paper/60">
+                <th class="text-left px-6 py-3 font-normal">商品名稱</th>
+                <th class="text-right px-4 py-3 font-normal">單價</th>
+                <th class="text-right px-4 py-3 font-normal">數量</th>
+                <th class="text-right px-6 py-3 font-normal">小計</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="item in order.items" :key="item.id" class="border-b border-line/60">
+                <td class="py-4 px-6 text-ink">{{ item.product_name }}</td>
+                <td class="py-4 px-4 text-right text-text-secondary">NT$ {{ item.product_price.toLocaleString() }}</td>
+                <td class="py-4 px-4 text-right text-text-secondary">{{ item.quantity }}</td>
+                <td class="py-4 px-6 text-right text-ink font-medium">NT$ {{ (item.product_price * item.quantity).toLocaleString() }}</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3" class="pt-4 px-6 text-right font-bold text-ink">總計</td>
+                <td class="pt-4 px-6 text-right">
+                  <span class="font-display font-bold text-lg text-marigold-dark">NT$ {{ order.total_amount.toLocaleString() }}</span>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Payment Actions -->
+      <div v-if="order.status === 'pending'" class="flex flex-col sm:flex-row gap-4">
+        <button
+          @click="checkPayment"
+          :disabled="paying"
+          class="btn-ghost sm:min-w-[180px]"
         >
-          {{ statusMap[order.status]?.label || order.status }}
-        </span>
+          {{ paying ? '查詢中...' : '查詢付款狀態' }}
+        </button>
+        <a
+          :href="'/ecpay/payment/' + order.id"
+          class="btn-primary sm:min-w-[180px]"
+        >
+          前往付款
+        </a>
       </div>
-    </div>
-
-    <!-- Recipient Info -->
-    <div class="bg-white rounded-2xl shadow-sm p-6 mb-6">
-      <h2 class="font-medium text-text-primary mb-3">收件資訊</h2>
-      <div class="text-sm space-y-2 text-text-secondary">
-        <p>收件人：{{ order.recipient_name }}</p>
-        <p>Email：{{ order.recipient_email }}</p>
-        <p>地址：{{ order.recipient_address }}</p>
-      </div>
-    </div>
-
-    <!-- Order Items -->
-    <div class="bg-white rounded-2xl shadow-sm p-6 mb-6">
-      <h2 class="font-medium text-text-primary mb-3">商品明細</h2>
-      <table class="w-full text-sm">
-        <thead>
-          <tr class="border-b border-gray-100 text-text-muted">
-            <th class="text-left py-2 font-normal">商品名稱</th>
-            <th class="text-right py-2 font-normal">單價</th>
-            <th class="text-right py-2 font-normal">數量</th>
-            <th class="text-right py-2 font-normal">小計</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="item in order.items" :key="item.id" class="border-b border-gray-50">
-            <td class="py-3 text-text-primary">{{ item.product_name }}</td>
-            <td class="py-3 text-right text-text-secondary">NT$ {{ item.product_price.toLocaleString() }}</td>
-            <td class="py-3 text-right text-text-secondary">{{ item.quantity }}</td>
-            <td class="py-3 text-right text-text-primary font-medium">NT$ {{ (item.product_price * item.quantity).toLocaleString() }}</td>
-          </tr>
-        </tbody>
-        <tfoot>
-          <tr>
-            <td colspan="3" class="pt-3 text-right font-bold text-text-primary">總計</td>
-            <td class="pt-3 text-right font-bold text-rose-primary text-lg">NT$ {{ order.total_amount.toLocaleString() }}</td>
-          </tr>
-        </tfoot>
-      </table>
-    </div>
-
-    <!-- Payment Actions -->
-    <div v-if="order.status === 'pending'" class="flex gap-4">
-      <button
-        @click="checkPayment"
-        :disabled="paying"
-        class="bg-sage text-white px-8 py-3 rounded-full text-sm font-medium hover:bg-sage/90 transition-colors disabled:opacity-50"
-      >
-        {{ paying ? '查詢中...' : '查詢付款狀態' }}
-      </button>
-      <a
-        :href="'/ecpay/payment/' + order.id"
-        class="inline-block bg-rose-primary text-white px-8 py-3 rounded-full text-sm font-medium hover:bg-rose-dark transition-colors text-center"
-      >
-        前往付款
-      </a>
-    </div>
-  </template>
+    </template>
+  </div>
 </div>
